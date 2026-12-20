@@ -48,7 +48,8 @@ const plural = (n) =>
       : n % 10 >= 2 && n % 10 <= 4
         ? 'визита'
         : 'визитов');
-const activityImage = (src) => `assets/${src}.webp?v=${src === 'exercise' ? 'family4' : 'family3'}`;
+const photoVersions = { strength: 5, massage: 5, exercise: 4 };
+const activityImage = (src) => `assets/${src}.webp?v=family${photoVersions[src] ?? 3}`;
 $('#cards').innerHTML = activities
   .map(
     ([src, title], i) => `
