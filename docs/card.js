@@ -1,5 +1,14 @@
 // The QR has four clear modules on every side, including on the four-up print sheet.
 export const demoCodes = Array.from({ length: 4 }, (_, i) => 'VSOJ-DEMO-0' + (i + 1));
+export const cardSite = 'https://alekkan.github.io/vsoj-club/';
+export function readQR(input) {
+  const value = input.trim();
+  const found = [cardSite, 'https://naparok.ru/', 'https://www.naparok.ru/'].find((base) =>
+    value.startsWith(base + '#card='),
+  );
+  const code = (found ? value.slice(found.length + 6) : value).toUpperCase();
+  return /^VS[148]-[0-9A-F]{32}$/.test(code) || demoCodes.includes(code) ? code : null;
+}
 const ink = '#10281f',
   lime = '#c1fb54',
   ivory = '#f6f7ec';
@@ -13,8 +22,8 @@ function forest() {
   return photo.decode().then(() => photo);
 }
 export function makeQR(code) {
-  const qr = window.qrcode(3, 'Q');
-  qr.addData(code, 'Alphanumeric');
+  const qr = window.qrcode(5, 'M');
+  qr.addData(cardSite + '#card=' + code, 'Byte');
   qr.make();
   const n = qr.getModuleCount();
   const tile = document.createElement('canvas');
@@ -62,10 +71,10 @@ function rule(c, x, y, x2, y2, color, width = 1.5) {
   c.stroke();
 }
 function codeBox(c, tile, x, y) {
-  panel(c, x - 4, y - 4, 304, 304, 22, '#fff');
+  panel(c, x - 4, y - 4, 323, 323, 22, '#fff');
   c.save();
   c.clip();
-  c.drawImage(tile, x, y, 296, 296);
+  c.drawImage(tile, x, y, 315, 315);
   c.restore();
 }
 function woods(c, tile, num, demo, img, pack) {
@@ -91,13 +100,17 @@ function woods(c, tile, num, demo, img, pack) {
   rule(c, 38, 460, 424, 460, '#ffffff72');
   type(c, 'Василёво, 98А', 38, 502, 22, ivory, 750, 'Manrope', 0.3);
   type(c, '+7 915 196-26-76', 38, 540, 22, ivory, 750, 'Manrope', 0.3);
-  type(c, 'naparok.ru', 294, 540, 21, lime, 800, 'Manrope', 0.2);
+
   c.save();
   c.textAlign = 'center';
   type(c, 'АБОНЕМЕНТ', 660, 73, 39, ink, 650, 'Oswald', 2.2);
   const plan = pack === 1 ? '1 занятие' : pack === 4 ? '4 занятия' : '8 занятий';
-  type(c, demo ? 'ОБРАЗЕЦ' : plan.toUpperCase(), 660, 114, 19, '#496344', 800, 'Manrope', 2.3);
-  codeBox(c, tile, 512, 148);
+  type(c, 'Приятного занятия!', 660, 113, 22, '#476143', 750, 'Manrope', 0);
+  if (!demo) {
+    panel(c, 277, 39, 154, 42, 21, lime);
+    type(c, plan, 354, 67, 20, ink, 800);
+  }
+  codeBox(c, tile, 502.5, 139.5);
   rule(c, 510, 475, 810, 475, '#45664680');
   type(c, '№ ' + num.slice(0, 5) + ' ' + num.slice(5), 660, 535, 31, ink, 800, 'Manrope', 0.1);
   c.restore();

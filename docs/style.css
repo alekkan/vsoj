@@ -699,7 +699,7 @@ dialog label {
   border-radius: 4% / 6.35%;
   box-shadow: 0 6px 15px #17201818;
 }
-.pass-face canvas[width='592'] {
+.pass-face canvas[width='720'] {
   width: min(100%, 300px);
   margin: auto;
   border-radius: 12px;
@@ -1115,5 +1115,72 @@ video {
     height: auto;
     box-shadow: none;
     border-radius: 3mm;
+  }
+}
+#visit-panel {
+  background: var(--lime);
+  color: var(--ink);
+}
+.visit-content {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  padding-block: 20px;
+  position: relative;
+}
+.visit-info {
+  margin-right: auto;
+}
+.visit-title {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+}
+.visit-status {
+  display: block;
+  font:
+    600 clamp(26px, 2.4vw, 36px) / 1.2 Oswald,
+    sans-serif;
+  text-transform: uppercase;
+  margin-top: 3px;
+}
+.visit-tools {
+  display: flex;
+  gap: 10px;
+}
+.visit-tools button {
+  border: 1px solid var(--ink);
+  border-radius: 25px;
+  padding: 11px 20px;
+  font:
+    700 15px Manrope,
+    sans-serif;
+}
+#visit-hide {
+  display: grid;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+}
+@media (max-width: 700px) {
+  .visit-content {
+    display: block;
+    padding-block: 17px;
+  }
+  .visit-info {
+    padding-right: 29px;
+  }
+  .visit-tools {
+    gap: 7px;
+  }
+  .visit-tools button {
+    margin-top: 13px;
+    font-size: 14px;
+    padding: 10px 15px;
+  }
+  #visit-hide {
+    position: absolute;
+    right: 0;
+    top: 15px;
   }
 }

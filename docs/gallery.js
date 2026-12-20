@@ -1,4 +1,4 @@
-import { demoCodes, makeCard, makeQR } from './card.js';
+import { demoCodes, makeCard, makeQR } from './card.js?v=links1';
 const sheet = document.querySelector('.print-sheet');
 const printButton = document.querySelector('#print');
 try {

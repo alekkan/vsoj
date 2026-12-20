@@ -1,4 +1,4 @@
-import { demoCodes, makeQR, makeCard } from './card.js';
+import { demoCodes, makeQR, makeCard, readQR, cardSite } from './card.js?v=links1';
 import { server, apiKey } from './config.js';
 
 const $ = (s) => document.querySelector(s);
@@ -251,7 +251,7 @@ function secureConnection() {
   if (window.isSecureContext) return true;
   show(
     'Защищённое соединение',
-    '<p>Для работы с абонементами откройте сайт через HTTPS.</p><a class="btn lime" href="https://naparok.ru/">Перейти на HTTPS</a>',
+    '<p>Для работы с абонементами откройте сайт через HTTPS.</p><a class="btn lime" href="https://alekkan.github.io/vsoj-club/">Перейти на HTTPS</a>',
   );
   return false;
 }
@@ -376,6 +376,7 @@ async function readCard(code, trainer = false) {
     }
     if (v !== version) return;
     if (trainer) return manage(code, item);
+    if (code === visitCode) displayBalance(item);
     current = { code, item };
     show(
       'Мой абонемент',
@@ -562,8 +563,9 @@ async function scan() {
         const result = window.jsQR(ctx.getImageData(0, 0, w, h).data, w, h, {
           inversionAttempts: 'dontInvert',
         });
-        if (result && demoCodes.includes(result.data)) {
-          const sample = '0' + (demoCodes.indexOf(result.data) + 1);
+        const code = result ? readQR(result.data) : null;
+        if (demoCodes.includes(code)) {
+          const sample = '0' + (demoCodes.indexOf(code) + 1);
           show(
             'QR-код прочитан',
             '<p class="notice">Образец «' +
@@ -574,7 +576,7 @@ async function scan() {
           );
           return;
         }
-        if (result && valid(result.data)) return readCard(result.data, true);
+        if (code && valid(code)) return readCard(code, true);
         if (result) $('.error').textContent = 'Этот QR-код не относится к ВСОЖ.';
       }
       timer = setTimeout(frame, 150);
@@ -649,7 +651,7 @@ dialog.addEventListener('submit', (e) => {
   const input = form.querySelector('input').value.trim();
   if (form.id === 'login') return dashboard(input);
   if (form.id === 'credit') return confirmChange(+input);
-  const code = input.replace(/\s/g, '').toUpperCase();
+  const code = readQR(input) || input.replace(/\s/g, '').toUpperCase();
   if (!valid(code) && !(form.id === 'lookup' && /^[A-F0-9]{10}$/.test(code))) {
     $('.error').textContent = errors.BAD_CODE;
     return;
@@ -660,3 +662,79 @@ window.addEventListener('hashchange', () => {
   if (location.hash === '#trainer') dashboard();
 });
 if (location.hash === '#trainer') login();
+
+// A normal phone camera lands here. The trainer's in-page scanner parses the
+// same link locally and never navigates to it or saves a client's pass.
+const panel = $('#visit-panel');
+const title = $('.visit-title');
+const statusText = $('.visit-status');
+const refresh = $('#visit-refresh');
+const details = $('#visit-history');
+let visitCode = null,
+  requestId = 0;
+function displayBalance(item) {
+  title.textContent = 'Абонемент ' + number(item.num);
+  statusText.textContent = item.revision ? 'Остаток · ' + plural(item.balance) : 'Ждёт активации';
+  details.hidden = false;
+}
+async function loadBalance() {
+  const id = ++requestId;
+  if (!visitCode) return;
+  refresh.disabled = true;
+  try {
+    const item = await rpc({ code: visitCode });
+    if (id === requestId) displayBalance(item);
+  } catch {
+    if (id === requestId) statusText.textContent = 'Не удалось обновить баланс';
+  } finally {
+    if (id === requestId) refresh.disabled = false;
+  }
+}
+function openFromQR() {
+  if (!location.hash.startsWith('#card=')) return;
+  const code = readQR(location.hash.slice(6));
+  if (!window.isSecureContext) {
+    if (code) location.replace(cardSite + '#card=' + code);
+    return;
+  }
+  window.history.replaceState(null, '', location.pathname);
+  if (dialog.open) close();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  ++requestId;
+  visitCode = null;
+  panel.hidden = false;
+  details.hidden = refresh.hidden = true;
+  title.textContent = 'Карта ВСОЖ';
+  if (!code) {
+    statusText.textContent = 'Проверьте QR-код карты';
+    return;
+  }
+  if (demoCodes.includes(code)) {
+    title.textContent = 'Тестовая карта · без списаний';
+    statusText.textContent = 'Пример остатка · 4 визита';
+    return;
+  }
+  visitCode = code;
+  statusText.textContent = 'Проверяем баланс…';
+  refresh.hidden = false;
+  loadBalance();
+}
+refresh.onclick = loadBalance;
+details.onclick = () => {
+  if (visitCode) readCard(visitCode);
+};
+$('#visit-hide').onclick = () => {
+  requestId++;
+  visitCode = null;
+  panel.hidden = true;
+  title.textContent = statusText.textContent = '';
+};
+document.addEventListener('visibilitychange', () => {
+  if (visitCode && !document.hidden) loadBalance();
+});
+setInterval(() => {
+  if (visitCode && !document.hidden && !refresh.disabled && panel.getBoundingClientRect().bottom > 0)
+    loadBalance();
+}, 30000);
+window.addEventListener('hashchange', openFromQR);
+openFromQR();

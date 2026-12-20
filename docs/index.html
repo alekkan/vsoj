@@ -22,8 +22,8 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="style.css?v=cards1" />
-    <script type="module" src="main.js?v=cards1"></script>
+    <link rel="stylesheet" href="style.css?v=links1" />
+    <script type="module" src="main.js?v=links1"></script>
   </head>
   <body>
     <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
@@ -39,6 +39,19 @@
       <symbol id="menu" viewBox="0 0 24 24"><path d="M2 7h20M2 17h20" /></symbol>
     </svg>
     <main>
+      <section id="visit-panel" hidden aria-label="Абонемент по QR-коду">
+        <div class="wrap visit-content">
+          <div class="visit-info" role="status">
+            <div class="visit-title">Мой абонемент</div>
+            <strong class="visit-status">Проверяем баланс…</strong>
+          </div>
+          <div class="visit-tools">
+            <button type="button" class="dark" id="visit-history" hidden>QR и история</button>
+            <button type="button" id="visit-refresh">Обновить</button>
+          </div>
+          <button type="button" id="visit-hide" aria-label="Скрыть баланс"><svg><use href="#close"/></svg></button>
+        </div>
+      </section>
       <section class="hero" id="home" aria-label="ВСОЖ">
         <div class="backdrop" aria-hidden="true">
           <picture>
