@@ -5,6 +5,7 @@ const base = process.argv[2] || 'http://127.0.0.1:8765/';
 const photos = process.env.SHOTS;
 const num = 'AB12345678';
 const code = 'VS4-' + 'A'.repeat(32);
+const draft = 'VS4-' + 'D'.repeat(32);
 async function exercise(browser, width, height) {
   const phone = width <= 900;
   const page = await browser.newPage({
@@ -19,6 +20,7 @@ async function exercise(browser, width, height) {
       console.error(width, r.failure()?.errorText, new URL(r.url()).pathname);
   });
   const errors = [];
+  const issues = [];
   page.on('pageerror', (e) => errors.push(e.message));
   const item = {
     num,
@@ -29,6 +31,17 @@ async function exercise(browser, width, height) {
   };
   await page.route('**/rest/v1/rpc/**', (route) => {
     const body = route.request().postDataJSON();
+    if (route.request().url().endsWith('/vsoj_issue')) {
+      assert.equal(body.staff_key, '1234');
+      issues.push(body.quantity);
+      return route.fulfill({
+        json: Array.from({ length: body.quantity }, (_, i) => ({
+          num: 'FACE00000' + i,
+          code: 'VS' + body.pack + '-' + String(i + 1).repeat(32),
+        })),
+      });
+    }
+    if (body.code === draft) return route.fulfill({ status: 400, json: { message: 'NOT_FOUND' } });
     if (body.staff_key === '0000') return route.fulfill({ status: 400, json: { message: 'INVALID_KEY' } });
     if (body.change_by) {
       assert.equal(body.expected, item.revision);
@@ -101,11 +114,35 @@ async function exercise(browser, width, height) {
     await fits(selector);
   }
   try {
+    await page.addInitScript((draft) => {
+      if (!sessionStorage.getItem('seed')) {
+        localStorage.setItem('vsoj.cards.v1', JSON.stringify([{ code: draft, num: 'AB12345670' }]));
+        sessionStorage.setItem('seed', '1');
+      }
+    }, draft);
     await page.goto(base, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('.activity');
+    await page.waitForFunction(() => !localStorage.getItem('vsoj.cards.v1'));
+    assert.equal(
+      await page
+        .locator('#passes button, [data-pack], [data-action=create], .wallet[data-action=wallet]:visible')
+        .count(),
+      0,
+    );
+    assert.equal(await page.locator('#passes a').count(), 1);
+    assert.equal(await page.getAttribute('#passes a', 'href'), 'tel:+79151962676');
+    assert.deepEqual(issues, []);
     await page.evaluate(() => document.fonts.ready);
     await fits('home');
     await shot('home');
+    await page.locator('#passes').scrollIntoViewIfNeeded();
+    await shot('plans');
+    await page.goto(base + '#card=' + draft);
+    await page.waitForFunction(
+      () => document.querySelector('.visit-status').textContent === 'Карта не найдена',
+    );
+    assert.equal(await page.locator('#visit-history:visible').count(), 0);
+    await page.click('#visit-hide');
     if (phone) {
       await page.click('#burger');
       await page.click('.trainer-link');
@@ -147,6 +184,22 @@ async function exercise(browser, width, height) {
     assert.equal(item.balance, 4);
     await click('trainer');
     await click('printOptions');
+    await shot('issue');
+    assert.deepEqual(issues, []);
+    await page.click('#batch [type=submit]');
+    await page.waitForSelector('.download-card:visible');
+    assert.deepEqual(issues, [1]);
+    await click('trainer');
+    await click('reopen');
+    await page.waitForSelector('.download-card:visible');
+    assert.deepEqual(issues, [1]);
+    await click('trainer');
+    await click('printOptions');
+    await page.selectOption('#batch [name=quantity]', '4');
+    await page.click('#batch [type=submit]');
+    await page.waitForSelector('.mini-sheet canvas');
+    assert.equal(await page.locator('.print-sheet canvas').count(), 4);
+    assert.deepEqual(issues, [1, 4]);
     await click('trainer');
     await click('logout');
     await page.goto(base + '#card=' + code);
@@ -157,15 +210,13 @@ async function exercise(browser, width, height) {
     await page.waitForSelector('canvas[width="720"]');
     await fits('pass');
     await page.click('.close');
-    await page.click('header .wallet');
-    await click('list');
-    await click('restore');
-    await keyboard('#card-code', 155, 40);
-    await keyboard(null, 0, 0);
+    await page.click('header [data-action=wallet]');
+    await page.waitForSelector('.zoom-code:visible');
     await page.click('.close');
     await page.goto(base + 'cards.html');
-    await page.waitForSelector('.sample canvas');
-    await fits('sample');
+    await page.waitForURL(base + '#passes');
+    await page.waitForSelector('.activity');
+    await fits('redirect');
     assert.deepEqual(errors, []);
     console.log('OK', width, height);
   } finally {

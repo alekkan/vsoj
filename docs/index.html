@@ -22,13 +22,16 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="style.css?v=mobile1" />
-    <script type="module" src="main.js?v=mobile1"></script>
+    <link rel="stylesheet" href="style.css?v=club2" />
+    <script type="module" src="main.js?v=club2"></script>
   </head>
   <body>
     <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
       <symbol id="qr" viewBox="0 0 24 24">
         <path d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM15 15h2v2h-2zM21 15v2m-6 4h2m4 0h.1" />
+      </symbol>
+      <symbol id="phone" viewBox="0 0 24 24">
+        <path d="M5 3h3l2 5-2.5 2.5a15 15 0 0 0 6 6L16 14l5 2v3a2 2 0 0 1-2.2 2A18 18 0 0 1 3 5.2 2 2 0 0 1 5 3Z" />
       </symbol>
       <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" /></symbol>
       <symbol id="pin" viewBox="0 0 24 24">
@@ -74,7 +77,10 @@
             ><a href="#contacts">Контакты</a>
             <button type="button" class="trainer-link" data-action="trainer">Вход для тренера <svg><use href="#scan" /></svg></button>
           </nav>
-          <button class="wallet outline" data-action="wallet">
+          <a class="wallet outline" id="header-call" href="tel:+79151962676" aria-label="Позвонить Арсению">
+            <svg><use href="#phone"/></svg>+7 915 196-26-76
+          </a>
+          <button class="wallet outline" data-action="wallet" hidden>
             <svg><use href="#qr" /></svg>Мой абонемент
           </button>
           <button id="burger" aria-controls="links" aria-expanded="false" aria-label="Меню">
@@ -86,8 +92,8 @@
             ><svg><use href="#pin" /></svg>Василёво, Московская область</a
           >
           <h1>Взрослый<br />Спортивный<br /><em>Образ Жизни</em></h1>
-          <a class="btn lime" href="#passes"
-            >Выбрать абонемент <svg class="diagonal"><use href="#arrow" /></svg
+          <a class="btn lime" href="tel:+79151962676"
+            >Позвонить Арсению <svg><use href="#phone" /></svg
           ></a>
         </div>
         <div class="wrap controls">
@@ -129,23 +135,20 @@
       </section>
       <section id="passes">
         <div class="wrap block">
-          <div class="section-top">
-            <h2>Абонементы</h2>
-            <button class="wallet outline" data-action="wallet">
-              <svg><use href="#qr" /></svg>Мой абонемент
-            </button>
-          </div>
+          <div class="section-top"><h2>Абонементы</h2></div>
           <p>
-            Выберите количество занятий и получите QR-код. После оплаты на месте Арсений активирует абонемент.
+            Позвоните Арсению, чтобы узнать стоимость и договориться о тренировке.
+            Карту с QR-кодом выдаст тренер после оплаты на месте.
           </p>
-          <a class="design-link" href="cards.html">Посмотреть образец карты <svg><use href="#arrow" /></svg></a>
-          <div class="grid" id="plans"></div>
-          <p class="terms">
-            Массаж и баня оплачиваются отдельно.
-            <a href="tel:+79151962676"
-              >Узнать стоимость у Арсения <svg class="diagonal"><use href="#arrow" /></svg
-            ></a>
-          </p>
+          <div class="grid" id="plans">
+            <div class="plan"><strong>1 занятие</strong><span>Разовое посещение</span></div>
+            <div class="plan"><strong>4 занятия</strong><span>Короткий абонемент</span></div>
+            <div class="plan"><strong>8 занятий</strong><span>Для регулярных тренировок</span></div>
+          </div>
+          <div class="pass-contact">
+            <a class="btn lime" href="tel:+79151962676">Позвонить Арсению <svg><use href="#phone" /></svg></a>
+            <p class="terms">Массаж и баня оплачиваются отдельно.</p>
+          </div>
         </div>
       </section>
       <section class="wrap block about" id="about">
@@ -161,7 +164,7 @@
             или договориться с папой Арсения о бане.
           </p>
           <a class="btn dark" href="tel:+79151962676"
-            >Связаться с Арсением <svg class="diagonal"><use href="#arrow" /></svg
+            >Позвонить Арсению <svg><use href="#phone" /></svg
           ></a>
         </div>
       </section>

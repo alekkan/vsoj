@@ -164,8 +164,7 @@ nav,
 .counter,
 .section-top,
 .filters,
-footer .wrap,
-.terms a {
+footer .wrap {
   display: flex;
   align-items: center;
 }
@@ -213,6 +212,9 @@ footer button:hover,
   gap: 10px;
   font-size: 15px;
   white-space: nowrap;
+}
+.wallet[hidden] {
+  display: none;
 }
 .wallet svg {
   width: 20px;
@@ -522,21 +524,18 @@ footer {
 .plan strong {
   font-size: clamp(32px, 3vw, 54px);
 }
-.plan .btn {
-  justify-content: space-between;
+.plan span {
+  color: #d5ddcf;
+  font-size: 15px;
+}
+.pass-contact {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
 }
 #passes .terms {
   font-size: 15px;
-  max-width: none;
-}
-.terms a {
-  display: inline-flex;
-  color: var(--lime);
-  gap: 4px;
-  margin-left: 6px;
-}
-.terms a svg {
-  width: 17px;
 }
 .about {
   display: grid;
@@ -902,14 +901,6 @@ dialog .scan-start {
   display: block;
   font-size: 12px;
 }
-.pass-help {
-  margin-top: 16px;
-}
-.pass-help summary {
-  cursor: pointer;
-  padding-block: 12px;
-  font-weight: 700;
-}
 .pass-face,
 .pass-face canvas {
   display: block;
@@ -950,17 +941,6 @@ dialog .scan-start {
   padding: 13px 0;
   text-decoration: underline;
   text-underline-offset: 4px;
-}
-#passes .design-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--lime);
-  margin-top: 16px;
-  font-weight: 650;
-}
-#passes .design-link:hover {
-  text-decoration: underline;
 }
 .row {
   display: flex;
@@ -1032,10 +1012,6 @@ video {
   }
   .plan {
     padding: 20px;
-  }
-  .plan .btn {
-    padding-inline: 18px;
-    gap: 4px;
   }
 }
 @media (max-width: 900px) {
@@ -1248,9 +1224,6 @@ video {
   .activity strong {
     font-size: clamp(17px, 5.25vw, 26px);
   }
-  #passes .wallet {
-    display: none;
-  }
   #passes p {
     font-size: 16px;
   }
@@ -1265,13 +1238,16 @@ video {
   .plan strong {
     font-size: clamp(22px, 6vw, 30px);
   }
-  .plan .btn {
-    min-height: 46px;
-    padding: 10px 14px;
-    font-size: 14px;
+  .plan span {
+    font-size: 13px;
+    text-align: right;
+    max-width: 52%;
   }
-  .terms a {
-    margin: 8px 0 0;
+  .pass-contact {
+    gap: 14px;
+  }
+  .pass-contact .btn {
+    width: 100%;
   }
   .about {
     grid-template-columns: 1fr;
@@ -1333,13 +1309,6 @@ video {
   .card-tools > * {
     font-size: clamp(13px, 3.6vw, 15px);
   }
-  .terms a,
-  #passes .design-link {
-    min-height: 44px;
-  }
-  #passes .design-link {
-    margin-top: 6px;
-  }
 }
 @media (max-width: 370px) and (max-height: 610px) {
   .hero {
@@ -1376,9 +1345,6 @@ video {
   }
   .plan {
     padding-inline: 12px;
-  }
-  .plan .btn {
-    padding-inline: 10px;
   }
 }
 dialog.compact {

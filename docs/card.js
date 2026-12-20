@@ -1,5 +1,4 @@
 // The QR has four clear modules on every side, including on the four-up print sheet.
-export const demoCodes = Array.from({ length: 4 }, (_, i) => 'VSOJ-DEMO-0' + (i + 1));
 export const cardSite = 'https://alekkan.github.io/vsoj-club/';
 export function readQR(input) {
   const value = input.trim();
@@ -7,7 +6,7 @@ export function readQR(input) {
     value.startsWith(base + '#card='),
   );
   const code = (found ? value.slice(found.length + 6) : value).toUpperCase();
-  return /^VS[148]-[0-9A-F]{32}$/.test(code) || demoCodes.includes(code) ? code : null;
+  return /^VS[148]-[0-9A-F]{32}$/.test(code) ? code : null;
 }
 const ink = '#10281f',
   lime = '#c1fb54',
