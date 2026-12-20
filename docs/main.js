@@ -1,3 +1,4 @@
+import { demoCodes, makeQR, makeCard } from './card.js';
 import { server, apiKey } from './config.js';
 
 const $ = (s) => document.querySelector(s);
@@ -120,6 +121,7 @@ function stopCamera() {
   stream = null;
 }
 function close() {
+  $('.print-sheet')?.remove();
   stopCamera();
   version++;
   current = null;
@@ -127,6 +129,7 @@ function close() {
   content.replaceChildren();
 }
 function show(title, html) {
+  $('.print-sheet')?.remove();
   stopCamera();
   version++;
   $('.error').textContent = '';
@@ -291,22 +294,44 @@ function loadScript(src) {
     document.head.append(el);
   });
 }
-async function draw(code) {
+function ticket(num) {
+  return `<section class="ticket" aria-label="Клубная карта">
+    <button class="pass-face" aria-label="Увеличить QR-код" aria-expanded="false"></button>
+    <div class="card-tools"><button class="zoom-code">Увеличить QR</button>
+    <a class="download-card" download="VSOJ-${num}.png" hidden>Скачать карту</a></div>
+    <code>${number(num)}</code>
+  </section>`;
+}
+async function draw(code, num) {
   if (!window.qrcode) await loadScript('vendor/qrcode.js');
-  const canvas = $('.ticket canvas');
-  if (!canvas || current?.code !== code) return;
-  const qr = window.qrcode(0, 'M');
-  qr.addData(code, 'Alphanumeric');
-  qr.make();
-  const n = qr.getModuleCount(),
-    size = 12;
-  canvas.width = canvas.height = (n + 8) * size;
-  const ctx = canvas.getContext('2d');
-  ctx.fillStyle = 'white';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = 'black';
-  for (let y = 0; y < n; y++)
-    for (let x = 0; x < n; x++) if (qr.isDark(y, x)) ctx.fillRect((x + 4) * size, (y + 4) * size, size, size);
+  const box = $('.ticket');
+  if (!box || current?.code !== code) return;
+  const tile = makeQR(code);
+  const face = box.querySelector('.pass-face');
+  const zoom = box.querySelector('.zoom-code');
+  const download = box.querySelector('.download-card');
+  face.replaceChildren(tile);
+  zoom.hidden = true;
+  face.disabled = true;
+  try {
+    const card = await makeCard(tile, num, Number(code[2]));
+    if (!box.isConnected) return;
+    face.replaceChildren(card);
+    face.disabled = false;
+    zoom.hidden = false;
+    let expanded = false;
+    face.onclick = zoom.onclick = () => {
+      expanded = !expanded;
+      face.replaceChildren(expanded ? tile : card);
+      face.setAttribute('aria-expanded', expanded);
+      zoom.textContent = expanded ? 'Показать карту' : 'Увеличить QR';
+      face.setAttribute('aria-label', expanded ? 'Показать карту' : 'Увеличить QR-код');
+    };
+    download.href = card.toDataURL('image/png');
+    download.hidden = false;
+  } catch {
+    if (box.isConnected) $('.error').textContent = 'Оформление не загрузилось. Покажите QR-код тренеру.';
+  }
 }
 function history(item) {
   return item.history.length
@@ -338,15 +363,13 @@ async function readCard(code, trainer = false) {
         if (!savedCard) throw e;
         show(
           'Мой абонемент',
-          '<div class="ticket"><canvas aria-label="QR-код карты"></canvas><code>' +
-            number(savedCard.num) +
-            '</code></div>' +
+          ticket(savedCard.num) +
             '<p>Баланс недоступен. QR-код можно показать тренеру.</p>' +
             button('retry', 'Обновить баланс', 'lime') +
             button('backup', 'Сохранить код', 'secondary') +
             button('list', 'Все абонементы', 'text'),
         );
-        await draw(code);
+        await draw(code, savedCard.num);
       }
       if (current?.code === code) $('.error').textContent = e.message;
       return;
@@ -357,9 +380,8 @@ async function readCard(code, trainer = false) {
     show(
       'Мой абонемент',
       `
-      <div class="ticket"><b>ВСОЖ · ${lessons(item.plan)}</b>
-      <canvas aria-label="QR-код карты"></canvas>
-      <code>${number(item.num)}</code>
+      ${ticket(item.num)}
+      <div class="center"><b>${lessons(item.plan)}</b>
       <span class="balance">${item.revision ? plural(item.balance) : 'Ждёт активации'}</span></div>
       <p>${!item.revision ? 'Покажите код Арсению после оплаты на месте.' : item.balance ? 'Покажите QR-код тренеру перед занятием.' : 'Для пополнения обратитесь к Арсению.'}</p>
       ${button('retry', 'Обновить баланс', 'lime')}
@@ -367,8 +389,8 @@ async function readCard(code, trainer = false) {
       <p class="muted">Карта хранится в этом браузере. Сохраните код для переноса на другой телефон. Не передавайте код другим людям.</p>
       ${history(item)}${button('list', 'Все абонементы', 'text')}`,
     );
-    await draw(code);
-    save(code, item.num);
+    await draw(code, item.num);
+    if (current?.code === code) save(code, item.num);
   });
 }
 function backup() {
@@ -398,6 +420,7 @@ async function dashboard(key = staff) {
       'Кабинет тренера',
       button('scan', 'Сканировать QR-код', 'lime') +
         button('manual', 'Ввести код вручную', 'secondary') +
+        button('printOptions', 'Печать четырёх карт', 'secondary') +
         '<h3>Последние карты</h3>' +
         (recent.length
           ? recent
@@ -409,6 +432,51 @@ async function dashboard(key = staff) {
           : '<p>Здесь появятся активированные карты.</p>') +
         button('logout', 'Выйти', 'text'),
     );
+  });
+}
+function printOptions() {
+  show(
+    'Печать карт',
+    `<p>Четыре новых абонемента на одном листе А4. У каждой карты свой QR-код. Активируйте карту после оплаты.</p>
+    <form id="batch"><label>Занятий на каждой карте<select name="pack">${packs.map((n) => `<option value="${n}">${lessons(n)}</option>`).join('')}</select></label>
+    <button class="btn lime">Подготовить лист</button></form>${back()}`,
+  );
+}
+async function makeBatch(pack) {
+  if (!staff || !packs.includes(pack)) return;
+  const v = show('Печать карт', '<p>Готовим четыре карты…</p>' + back());
+  await run(async () => {
+    if (!window.qrcode) await loadScript('vendor/qrcode.js');
+    if (v !== version) return;
+    const entries = await Promise.all(
+      Array.from({ length: 4 }, async () => {
+        const code = create(pack);
+        const item = await rpc({ code });
+        if (item.revision) throw Error('Не удалось создать новую карту. Повторите попытку.');
+        return { num: item.num, canvas: await makeCard(makeQR(code), item.num, pack) };
+      }),
+    );
+    if (v !== version) return;
+    if (new Set(entries.map((e) => e.num)).size !== 4) throw Error('Повторите подготовку листа.');
+    show(
+      'Печать карт',
+      `<p>4 карты · ${lessons(pack)} на каждой</p><div class="mini-sheet"></div>
+      <p class="muted">А4, альбомная ориентация, масштаб 100%. Разрежьте лист по пунктиру. Печатайте один экземпляр, чтобы не выдать две копии одной карты.</p>
+      ${button('printSheet', 'Печать / Сохранить PDF', 'lime')}${back()}`,
+    );
+    const sheet = document.createElement('div');
+    sheet.className = 'print-sheet';
+    sheet.hidden = true;
+    for (const entry of entries) {
+      sheet.append(entry.canvas);
+      const thumb = document.createElement('canvas');
+      thumb.width = 856;
+      thumb.height = 580;
+      thumb.getContext('2d').drawImage(entry.canvas, 0, 0, 856, 580);
+      thumb.setAttribute('aria-label', number(entry.num));
+      $('.mini-sheet').append(thumb);
+    }
+    document.body.append(sheet);
   });
 }
 function manage(code, item, notice = '') {
@@ -494,6 +562,18 @@ async function scan() {
         const result = window.jsQR(ctx.getImageData(0, 0, w, h).data, w, h, {
           inversionAttempts: 'dontInvert',
         });
+        if (result && demoCodes.includes(result.data)) {
+          const sample = '0' + (demoCodes.indexOf(result.data) + 1);
+          show(
+            'QR-код прочитан',
+            '<p class="notice">Образец «' +
+              sample +
+              '». Визиты не списываются.</p>' +
+              button('scan', 'Сканировать ещё', 'lime') +
+              back(),
+          );
+          return;
+        }
         if (result && valid(result.data)) return readCard(result.data, true);
         if (result) $('.error').textContent = 'Этот QR-код не относится к ВСОЖ.';
       }
@@ -510,6 +590,8 @@ async function scan() {
   }
 }
 const actions = {
+  printOptions,
+  printSheet: () => window.print(),
   wallet: () => wallet(),
   list: () => wallet(true),
   plans: () => {
@@ -563,6 +645,7 @@ document.addEventListener('click', (e) => {
 dialog.addEventListener('submit', (e) => {
   e.preventDefault();
   const form = e.target;
+  if (form.id === 'batch') return makeBatch(Number(form.elements.pack.value));
   const input = form.querySelector('input').value.trim();
   if (form.id === 'login') return dashboard(input);
   if (form.id === 'credit') return confirmChange(+input);

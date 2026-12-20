@@ -1,0 +1,51 @@
+header {
+  background: var(--ink);
+  color: white;
+}
+header .wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+main {
+  padding-block: clamp(28px, 6vw, 90px);
+  display: grid;
+  grid-template-columns: 58% auto;
+  gap: 6%;
+  align-items: center;
+}
+h1 {
+  font-size: clamp(44px, 5vw, 86px);
+  margin: 0 0 24px;
+}
+p {
+  color: #425044;
+  line-height: 1.55;
+  margin-bottom: 16px;
+}
+.sample {
+  min-width: 0;
+}
+.sample canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 4% / 6%;
+  box-shadow: 0 12px 35px #0e2e1926;
+  outline: 1px solid #11331d10;
+}
+#print {
+  margin: 10px 0 12px;
+}
+#issue:not(:empty) {
+  margin-bottom: 20px;
+}
+@media (max-width: 850px) {
+  main {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .sample {
+    max-width: 570px;
+  }
+}

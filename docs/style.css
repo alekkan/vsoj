@@ -128,7 +128,7 @@ svg {
   transition: opacity 0.6s;
 }
 @media (min-width: 701px) {
-  .backdrop img[src*="exercise.webp"] {
+  .backdrop img[src*='exercise.webp'] {
     object-position: 43% center;
   }
 }
@@ -619,24 +619,24 @@ dialog img {
   object-fit: cover;
   object-position: center 10%;
 }
-.activity img[src*="exercise.webp"],
-:is(.activity, dialog) img[src*="sauna.webp"] {
+.activity img[src*='exercise.webp'],
+:is(.activity, dialog) img[src*='sauna.webp'] {
   object-position: 72% center;
 }
-dialog img[src*="exercise.webp"] {
+dialog img[src*='exercise.webp'] {
   height: auto;
   aspect-ratio: 1.5;
   object-position: 80% center;
 }
-:is(.activity, dialog) img[src*="massage.webp"] {
+:is(.activity, dialog) img[src*='massage.webp'] {
   object-position: 50% 20%;
 }
-dialog img[src*="massage.webp"],
-dialog img[src*="strength.webp"] {
+dialog img[src*='massage.webp'],
+dialog img[src*='strength.webp'] {
   height: auto;
   aspect-ratio: 1.12;
 }
-dialog img[src*="trail.webp"] {
+dialog img[src*='trail.webp'] {
   object-position: center top;
 }
 dialog .secondary {
@@ -684,24 +684,67 @@ dialog label {
   display: block;
   margin: 12px 0;
 }
+
 .ticket {
-  background: #fff;
   text-align: center;
-  padding: 16px;
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  margin-block: 16px;
+  margin-bottom: 15px;
 }
-.ticket canvas {
-  width: min(225px, 100%);
-  height: auto;
+.pass-face,
+.pass-face canvas {
   display: block;
+  width: 100%;
+  height: auto;
+}
+.pass-face canvas {
+  border-radius: 4% / 6.35%;
+  box-shadow: 0 6px 15px #17201818;
+}
+.pass-face canvas[width='592'] {
+  width: min(100%, 300px);
   margin: auto;
+  border-radius: 12px;
   image-rendering: pixelated;
 }
+.pass-face:disabled {
+  opacity: 1;
+}
+.mini-sheet {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.mini-sheet canvas {
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+.card-tools {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 700;
+}
+.card-tools > * {
+  padding: 10px 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .ticket code {
-  font: 600 14px/1.3 monospace;
-  letter-spacing: 0.04em;
+  display: block;
+  font-size: 14px;
+  margin-top: 5px;
+}
+#passes .design-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--lime);
+  margin-top: 16px;
+  font-weight: 650;
+}
+#passes .design-link:hover {
+  text-decoration: underline;
 }
 .row {
   display: flex;
@@ -1020,5 +1063,57 @@ video {
   }
   * {
     transition: none !important;
+  }
+}
+@page {
+  size: A4 landscape;
+  margin: 0;
+}
+@media print {
+  body:has(.print-sheet) > :not(.print-sheet) {
+    display: none !important;
+  }
+  body:has(.print-sheet),
+  html:has(.print-sheet) {
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    background: white;
+  }
+  dialog::backdrop {
+    display: none !important;
+    background: transparent;
+    backdrop-filter: none;
+  }
+  .print-sheet {
+    width: 297mm;
+    position: relative;
+    display: grid !important;
+    grid-template-columns: repeat(2, 148.5mm);
+    grid-template-rows: repeat(2, 104.95mm);
+    margin: 0;
+    gap: 0;
+    place-items: center;
+  }
+  .print-sheet:before,
+  .print-sheet:after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .print-sheet:before {
+    left: 50%;
+    border-left: 0.15mm dashed #929b90;
+  }
+  .print-sheet:after {
+    top: 50%;
+    border-top: 0.15mm dashed #929b90;
+  }
+  .print-sheet canvas {
+    width: 136mm;
+    height: auto;
+    box-shadow: none;
+    border-radius: 3mm;
   }
 }

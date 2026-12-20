@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>ВСОЖ — Карта «Лес»</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="style.css?v=cards1" />
+    <link rel="stylesheet" href="cards.css" />
+    <script defer src="vendor/qrcode.js"></script>
+    <script type="module" src="gallery.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a class="brand" href="./"><img src="mark.svg" alt="" />ВСОЖ</a>
+        <a class="wallet outline" href="./#passes">К абонементам</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="sample" aria-label="Образец карты"></div>
+      <section>
+        <h1>Карта «Лес»</h1>
+        <p>Покажите QR-код тренеру перед занятием. Свою карту можно скачать в разделе «Мой абонемент».</p>
+        <p class="muted">Это образец для проверки сканера. Визиты по нему не списываются.</p>
+        <p id="issue" role="alert"></p>
+        <button class="btn dark" id="print" disabled>Распечатать 4 образца</button>
+        <p class="muted">А4 · 148,5 × 105 мм · Масштаб 100%</p>
+      </section>
+    </main>
+    <div class="print-sheet" hidden></div>
+  </body>
+</html>
