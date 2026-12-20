@@ -77,7 +77,7 @@ function codeBox(c, tile, x, y) {
   c.drawImage(tile, x, y, 315, 315);
   c.restore();
 }
-function woods(c, tile, num, demo, img, pack) {
+function woods(c, tile, num, img) {
   c.fillStyle = ivory;
   c.fillRect(0, 0, 856, 580);
   c.save();
@@ -104,18 +104,13 @@ function woods(c, tile, num, demo, img, pack) {
   c.save();
   c.textAlign = 'center';
   type(c, 'АБОНЕМЕНТ', 660, 73, 39, ink, 650, 'Oswald', 2.2);
-  const plan = pack === 1 ? '1 занятие' : pack === 4 ? '4 занятия' : '8 занятий';
   type(c, 'Приятного занятия!', 660, 113, 22, '#476143', 750, 'Manrope', 0);
-  if (!demo) {
-    panel(c, 277, 39, 154, 42, 21, lime);
-    type(c, plan, 354, 67, 20, ink, 800);
-  }
   codeBox(c, tile, 502.5, 139.5);
   rule(c, 510, 475, 810, 475, '#45664680');
   type(c, '№ ' + num.slice(0, 5) + ' ' + num.slice(5), 660, 535, 31, ink, 800, 'Manrope', 0.1);
   c.restore();
 }
-export async function makeCard(tile, num, pack, demo = false) {
+export async function makeCard(tile, num) {
   const fonts = ['650 52px Oswald', '750 22px Manrope', '800 31px Manrope'];
   const ready = Promise.allSettled(fonts.map((f) => document.fonts.load(f, 'ВСОЖ 123 ABC')));
   const image = await forest();
@@ -125,6 +120,6 @@ export async function makeCard(tile, num, pack, demo = false) {
   canvas.height = 1160;
   const c = canvas.getContext('2d');
   c.scale(2, 2);
-  woods(c, tile, num, demo, image, pack);
+  woods(c, tile, num, image);
   return canvas;
 }
