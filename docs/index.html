@@ -2,7 +2,7 @@
 <html lang="ru">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="theme-color" content="#141e16" />
     <meta
       name="description"
@@ -22,8 +22,8 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="style.css?v=links1" />
-    <script type="module" src="main.js?v=links1"></script>
+    <link rel="stylesheet" href="style.css?v=mobile1" />
+    <script type="module" src="main.js?v=mobile1"></script>
   </head>
   <body>
     <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
@@ -37,6 +37,12 @@
       </symbol>
       <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19" /></symbol>
       <symbol id="menu" viewBox="0 0 24 24"><path d="M2 7h20M2 17h20" /></symbol>
+      <symbol id="scan" viewBox="0 0 24 24">
+        <path d="M3 8V5q0-2 2-2h3m8 0h3q2 0 2 2v3M3 16v3q0 2 2 2h3m8 0h3q2 0 2-2v-3M2 12h20M8 8h2m4 8h2" />
+      </symbol>
+      <symbol id="eye" viewBox="0 0 24 24">
+        <path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/>
+      </symbol>
     </svg>
     <main>
       <section id="visit-panel" hidden aria-label="Абонемент по QR-коду">
@@ -66,6 +72,7 @@
           <nav id="links">
             <a href="#activities">Направления</a><a href="#passes">Абонементы</a><a href="#about">О клубе</a
             ><a href="#contacts">Контакты</a>
+            <button type="button" class="trainer-link" data-action="trainer">Вход для тренера <svg><use href="#scan" /></svg></button>
           </nav>
           <button class="wallet outline" data-action="wallet">
             <svg><use href="#qr" /></svg>Мой абонемент
@@ -190,11 +197,18 @@
       </div>
     </footer>
     <dialog id="modal" aria-labelledby="modal-title">
-      <button class="circle close" aria-label="Закрыть">
-        <svg><use href="#close" /></svg>
-      </button>
-      <div id="content"></div>
-      <div class="error" role="alert"></div>
+      <div class="sheet">
+        <div class="sheet-head">
+          <h2 id="modal-title" tabindex="-1"></h2>
+          <button type="button" class="circle close" aria-label="Закрыть">
+            <svg><use href="#close" /></svg>
+          </button>
+        </div>
+        <div class="sheet-scroll">
+          <div id="content"></div>
+          <div class="error" role="alert"></div>
+        </div>
+      </div>
     </dialog>
   </body>
 </html>

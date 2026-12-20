@@ -50,6 +50,18 @@ body {
 body:has(dialog[open]) {
   overflow: hidden;
 }
+html:has(dialog[open]) {
+  overflow: hidden;
+  scroll-behavior: auto;
+}
+:is(a, button, input, select):focus-visible {
+  outline: 3px solid #639649;
+  outline-offset: 3px;
+}
+button,
+a {
+  touch-action: manipulation;
+}
 a,
 button {
   color: inherit;
@@ -214,7 +226,8 @@ footer button:hover,
   color: var(--ink);
   background: white;
 }
-#burger {
+#burger,
+.trainer-link {
   display: none;
 }
 .intro {
@@ -577,35 +590,76 @@ footer button {
   font-size: 14px;
 }
 dialog {
-  border: none;
-  border-radius: 24px;
-  background: var(--paper);
+  position: fixed;
+  inset: var(--visible-top, 0px) 0 auto;
+  margin: 0;
+  border: 0;
+  background: transparent;
   color: var(--ink);
-  width: min(470px, 94%);
-  max-width: 100%;
-  max-height: 92dvh;
-  padding: 32px;
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  height: var(--visible-height, 100dvh);
+  max-height: none;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  overflow: hidden;
+}
+dialog[open] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sheet {
+  --pad: 26px;
+  display: flex;
+  flex-direction: column;
+  width: min(470px, 100%);
+  max-height: 100%;
+  min-height: 0;
+  background: var(--paper);
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 16px 70px #05100945;
+}
+.sheet-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px var(--pad) 14px;
+}
+.sheet-scroll {
+  min-height: 0;
+  padding: 4px var(--pad) var(--pad);
+  overflow: auto;
   overscroll-behavior: contain;
+  scroll-padding: 8px;
 }
 dialog::backdrop {
   background: #051009ad;
   backdrop-filter: blur(5px);
 }
-.close {
-  position: absolute;
-  top: 18px;
-  right: 18px;
-  width: 38px;
-  height: 38px;
+.sheet-head .circle {
+  width: 44px;
+  height: 44px;
   background: #e6eadf;
-  z-index: 2;
+}
+.back svg {
+  transform: rotate(180deg);
 }
 dialog h2 {
-  font-size: 35px;
-  margin: 2px 32px 22px 0;
+  font-size: 33px;
+  margin-right: auto;
+  outline: none;
+  overflow-wrap: anywhere;
 }
 dialog p {
   margin: 14px 0;
+}
+#content > :first-child,
+dialog form:first-child label {
+  margin-top: 0;
 }
 dialog .btn {
   width: 100%;
@@ -649,6 +703,8 @@ dialog .text {
 }
 dialog input,
 dialog select {
+  display: block;
+  min-width: 0;
   padding: 13px;
   width: 100%;
   background: white;
@@ -660,8 +716,145 @@ dialog select {
 }
 dialog label {
   font-size: 14px;
+  font-weight: 700;
   display: block;
-  margin: 16px 0 2px;
+  margin: 16px 0 8px;
+}
+.field-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.field-actions > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.field-actions input,
+.field-actions .btn {
+  margin: 0;
+  height: 52px;
+}
+.field-actions .btn {
+  width: auto;
+  gap: 8px;
+  padding-inline: 20px;
+}
+.secret {
+  position: relative;
+}
+.secret input {
+  padding-right: 47px;
+}
+.reveal {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 46px;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: #53664e;
+}
+.reveal[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  width: 25px;
+  height: 2px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+.trainer-tools {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.trainer-tools .btn {
+  font-size: 14px;
+  padding-inline: 6px;
+}
+dialog .scan-start {
+  gap: 10px;
+  min-height: 58px;
+}
+.visits {
+  padding: 5px 10px;
+  background: #e5eddc;
+  border-radius: 20px;
+  color: #304626;
+  font-size: 14px;
+}
+.card-summary,
+.change-summary {
+  background: var(--ink);
+  color: white;
+  border-radius: 16px;
+  padding: 16px 20px;
+  font-size: 14px;
+}
+.card-summary .balance {
+  color: var(--lime);
+  margin: 6px 0 1px;
+}
+.change-summary,
+.change-summary strong {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.change-summary strong {
+  color: var(--lime);
+  font-size: 18px;
+}
+#credit {
+  margin: 18px 0 6px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  height: 52px;
+  border-radius: 100px;
+  border: 1px solid #bbc6b8;
+  background: white;
+}
+.stepper button {
+  flex: 1 0 44px;
+  height: 48px;
+  border-radius: 100px;
+  font-size: 25px;
+}
+.stepper button:active {
+  background: #e6eadf;
+}
+.stepper input {
+  border: none;
+  border-radius: 6px;
+  height: 38px;
+  width: 44px;
+  padding: 0;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 800;
+  appearance: textfield;
+}
+.stepper input::-webkit-inner-spin-button,
+.stepper input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.field-actions input:focus,
+.stepper:focus-within {
+  outline: 2px solid #588435;
+  outline-offset: 1px;
+}
+.stepper input:focus {
+  outline: none;
+}
+.field-actions + .muted {
+  margin-bottom: 0;
 }
 .error:not(:empty),
 .notice {
@@ -675,6 +868,7 @@ dialog label {
 .notice {
   background: #ddf6bd;
   color: #193e19;
+  font-weight: 700;
 }
 .center {
   text-align: center;
@@ -687,7 +881,34 @@ dialog label {
 
 .ticket {
   text-align: center;
-  margin-bottom: 15px;
+  margin-bottom: 10px;
+}
+.pass-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #e6eddc;
+  font-size: 14px;
+}
+.pass-summary .balance {
+  margin: 0;
+  font-size: clamp(22px, 6vw, 28px);
+}
+.pass-summary small {
+  display: block;
+  font-size: 12px;
+}
+.pass-help {
+  margin-top: 16px;
+}
+.pass-help summary {
+  cursor: pointer;
+  padding-block: 12px;
+  font-weight: 700;
 }
 .pass-face,
 .pass-face canvas {
@@ -726,14 +947,9 @@ dialog label {
   font-weight: 700;
 }
 .card-tools > * {
-  padding: 10px 0;
+  padding: 13px 0;
   text-decoration: underline;
   text-underline-offset: 4px;
-}
-.ticket code {
-  display: block;
-  font-size: 14px;
-  margin-top: 5px;
 }
 #passes .design-link {
   display: inline-flex;
@@ -771,11 +987,27 @@ dialog h3 {
   margin-top: 24px;
   font-size: 18px;
 }
-video {
-  width: 100%;
-  max-height: 42dvh;
+.viewfinder {
+  position: relative;
+  overflow: hidden;
   background: #122118;
-  border-radius: 12px;
+  border-radius: 16px;
+}
+.viewfinder::after {
+  content: '';
+  position: absolute;
+  inset: 14%;
+  border-radius: 14px;
+  border: 2px solid var(--lime);
+  box-shadow: 0 0 0 150px #07120954;
+  pointer-events: none;
+}
+video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  max-height: min(420px, 45dvh);
+  object-fit: cover;
 }
 @media (min-width: 1670px) {
   .controls {
@@ -818,7 +1050,9 @@ video {
     position: absolute;
     top: 100%;
     right: 0;
-    min-width: 220px;
+    width: min(100%, 340px);
+    max-height: calc(100dvh - 82px);
+    overflow: auto;
     gap: 0;
     padding: 12px;
     background: var(--ink);
@@ -827,10 +1061,22 @@ video {
   nav a {
     padding: 12px;
   }
+  .trainer-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid #ffffff38;
+    padding: 14px 12px 9px;
+    color: var(--lime);
+  }
   #burger {
     display: flex;
-    margin-left: 18px;
-    padding: 10px 0 10px 4px;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: 0 -10px 0 8px;
+    flex-shrink: 0;
   }
   header .wallet {
     margin-left: auto;
@@ -902,8 +1148,9 @@ video {
     height: clamp(610px, 83svh, 730px);
     min-height: calc(76vw + 358px);
   }
-  header {
-    height: 73px;
+  .hero header {
+    height: calc(73px + env(safe-area-inset-top));
+    padding-top: env(safe-area-inset-top);
   }
   .brand {
     font-size: 26px;
@@ -912,7 +1159,7 @@ video {
     font-size: 13px;
     gap: 6px;
     padding: 0 12px;
-    height: 38px;
+    height: 44px;
   }
   header .wallet svg {
     width: 17px;
@@ -961,8 +1208,8 @@ video {
     font-size: 13px;
   }
   .circle {
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
   }
   .block {
     padding-block: 42px 52px;
@@ -974,9 +1221,13 @@ video {
   }
   .filters {
     gap: 5px;
+    width: 100%;
+    max-width: 395px;
   }
   .filters button {
-    padding: 9px 12px;
+    padding: 8px 4px;
+    min-height: 44px;
+    flex: auto;
   }
   .grid {
     gap: 12px;
@@ -995,7 +1246,7 @@ video {
     width: 18px;
   }
   .activity strong {
-    font-size: clamp(19px, 5.25vw, 26px);
+    font-size: clamp(17px, 5.25vw, 26px);
   }
   #passes .wallet {
     display: none;
@@ -1004,7 +1255,7 @@ video {
     font-size: 16px;
   }
   #plans {
-    margin: 24px 0;
+    margin: 16px 0 20px;
   }
   .plan {
     padding: 18px 16px;
@@ -1015,7 +1266,7 @@ video {
     font-size: clamp(22px, 6vw, 30px);
   }
   .plan .btn {
-    min-height: 42px;
+    min-height: 46px;
     padding: 10px 14px;
     font-size: 14px;
   }
@@ -1037,24 +1288,147 @@ video {
   }
   footer button {
     font-size: 13px;
+    min-height: 44px;
   }
-  dialog {
-    padding: 24px 19px;
+  footer .wrap {
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+  }
+  dialog[open] {
+    align-items: flex-end;
+    padding: max(10px, env(safe-area-inset-top)) 0 0;
+  }
+  .sheet {
+    --pad: clamp(16px, 5vw, 24px);
+    width: 100%;
+    border-radius: 24px 24px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  }
+  .sheet-head {
+    padding-block: 14px 10px;
   }
   dialog h2 {
-    font-size: 30px;
+    font-size: clamp(23px, 7vw, 32px);
+  }
+  .field-actions .btn {
+    padding-inline: 16px;
+  }
+  .row {
+    font-weight: 700;
+    padding: 14px 0;
+  }
+  .row small {
+    font-size: 12px;
+    font-weight: 500;
+    margin-top: 3px;
+  }
+  .btn {
+    text-align: center;
+  }
+  .card-tools {
+    justify-content: space-around;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .card-tools > * {
+    font-size: clamp(13px, 3.6vw, 15px);
+  }
+  .terms a,
+  #passes .design-link {
+    min-height: 44px;
+  }
+  #passes .design-link {
+    margin-top: 6px;
+  }
+}
+@media (max-width: 370px) and (max-height: 610px) {
+  .hero {
+    min-height: 560px;
+    height: 100svh;
+  }
+  .intro {
+    padding-bottom: 78px;
+  }
+  .controls {
+    bottom: 14px;
   }
 }
 @media (max-width: 370px) {
   .brand {
     font-size: 22px;
   }
-  #burger {
-    margin-left: 8px;
+  header .wallet {
+    padding-inline: 9px;
+    font-size: 12px;
   }
   .filters button {
-    padding: 8px;
+    padding-inline: 2px;
     font-size: 12px;
+  }
+  .field-actions .btn {
+    padding-inline: 13px;
+  }
+  .sheet-head {
+    gap: 6px;
+  }
+  .row {
+    gap: 6px;
+  }
+  .plan {
+    padding-inline: 12px;
+  }
+  .plan .btn {
+    padding-inline: 10px;
+  }
+}
+dialog.compact {
+  padding-block: 0;
+}
+.compact .sheet {
+  padding-bottom: 0;
+  border-radius: 16px 16px 0 0;
+}
+.compact .sheet-head {
+  padding-block: 3px;
+}
+.compact .sheet-head h2 {
+  font-size: 22px;
+}
+.compact .sheet-scroll {
+  padding-block: 6px 12px;
+}
+.compact .field-actions + .muted {
+  margin-top: 8px;
+}
+.compact .card-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 12px;
+  font-size: 12px;
+}
+.compact .card-summary .balance {
+  font-size: 18px;
+  margin: 0;
+  white-space: nowrap;
+}
+.compact #credit,
+.compact #credit label {
+  margin-top: 8px;
+}
+.compact #credit label {
+  margin-bottom: 5px;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .wrap:not(.controls) {
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  }
+  .hero {
+    min-height: 445px;
+  }
+  nav.open {
+    right: env(safe-area-inset-right);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1175,12 +1549,15 @@ video {
   }
   .visit-tools button {
     margin-top: 13px;
+    min-height: 44px;
     font-size: 14px;
     padding: 10px 15px;
   }
   #visit-hide {
     position: absolute;
-    right: 0;
-    top: 15px;
+    right: -9px;
+    top: 8px;
+    width: 44px;
+    height: 44px;
   }
 }

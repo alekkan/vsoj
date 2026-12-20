@@ -27,9 +27,16 @@ begin
   if (receipt->>'balance')::int <> 8 or jsonb_array_length(receipt->'history') <> 3 then
     raise exception 'Unexpected history';
   end if;
+  perform public.vsoj(token,key,-1,3);
+  receipt:=public.vsoj(token,key,-1,4);
+  if (receipt->>'balance')::int <> 6 or (receipt->>'revision')::int <> 5 or
+     jsonb_array_length(receipt->'history') <> 5 then
+    raise exception 'Immediate consecutive visits';
+  end if;
   begin
-    perform public.vsoj(token,key,-1,3);
-    raise exception 'Repeated visit';
-  exception when others then if sqlerrm<>'TOO_SOON' then raise; end if; end;
+    perform public.vsoj(token,key,-1,4);
+    raise exception 'Repeated request';
+  exception when others then if sqlerrm<>'STALE' then raise; end if; end;
+  if (public.vsoj(token)->>'balance')::int <> 6 then raise exception 'Duplicate debit'; end if;
 end $$;
 rollback;

@@ -1,10 +1,10 @@
-import { demoCodes, makeCard, makeQR } from './card.js?v=links1';
+import { demoCodes, makeCard, makeQR } from './card.js?v=mobile1';
 const sheet = document.querySelector('.print-sheet');
 const printButton = document.querySelector('#print');
 try {
   for (const [i, code] of demoCodes.entries()) {
     const num = '000000000' + (i + 1);
-    const card = await makeCard(makeQR(code), num, null, true);
+    const card = await makeCard(makeQR(code), num);
     if (i === 0) {
       const cover = document.createElement('canvas');
       cover.width = card.width;

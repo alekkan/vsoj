@@ -72,8 +72,6 @@ begin
     else
       if item.revision is distinct from expected then raise exception 'STALE'; end if;
       if item.balance+change_by < 0 then raise exception 'EMPTY'; end if;
-      if change_by=-1 and exists(select from club.entries where card_id=key_hash
-        and amount=-1 and happened > now()-interval '1 minute') then raise exception 'TOO_SOON'; end if;
       update club.cards set revision=revision+1, balance=balance+change_by,updated=now()
         where id=key_hash returning * into item;
     end if;

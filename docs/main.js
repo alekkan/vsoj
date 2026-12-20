@@ -1,4 +1,4 @@
-import { demoCodes, makeQR, makeCard, readQR, cardSite } from './card.js?v=links1';
+import { demoCodes, makeQR, makeCard, readQR, cardSite } from './card.js?v=mobile1';
 import { server, apiKey } from './config.js';
 
 const $ = (s) => document.querySelector(s);
@@ -107,9 +107,45 @@ for (const el of $$('[data-filter]'))
 
 const dialog = $('#modal');
 const content = $('#content');
+const heading = $('#modal-title');
+const scroller = $('.sheet-scroll');
+const viewport = window.visualViewport;
+let resizeFrame;
+
+// Safari can pan the visual viewport as well as shrink it when the keyboard opens.
+function fitDialog() {
+  cancelAnimationFrame(resizeFrame);
+  resizeFrame = requestAnimationFrame(() => {
+    if (!dialog.open) return;
+    const height = viewport?.height ?? window.innerHeight;
+    dialog.style.setProperty('--visible-height', height + 'px');
+    dialog.style.setProperty('--visible-top', (viewport?.offsetTop ?? 0) + 'px');
+    dialog.classList.toggle('compact', height < 400);
+    const input = document.activeElement;
+    if (!input?.matches('#content input, #content select')) return;
+    const area = scroller.getBoundingClientRect();
+    const field = input.getBoundingClientRect();
+    const submit = input.form?.querySelector('button[type="submit"]');
+    const end = submit?.getBoundingClientRect().bottom ?? field.bottom;
+    // Keep both the field and the action visible, prioritising the field on tiny screens.
+    const gap = Math.min(20, Math.max(0, (area.height - field.height) / 2));
+    const bottom = end - field.top + gap * 2 <= area.height ? end : field.bottom;
+    if (bottom > area.bottom - gap) scroller.scrollTop += bottom - area.bottom + gap;
+    else if (field.top < area.top + gap) scroller.scrollTop += field.top - area.top - gap;
+  });
+}
+window.addEventListener('resize', fitDialog);
+viewport?.addEventListener('resize', fitDialog);
+viewport?.addEventListener('scroll', fitDialog);
+dialog.addEventListener('focusin', fitDialog);
+dialog.addEventListener('input', () => {
+  $('.error').textContent = '';
+  fitDialog();
+});
 const button = (action, label, kind = 'dark') =>
   `<button class="btn ${kind}" data-action="${action}">${label}</button>`;
-const back = () => button('trainer', 'К списку карт', 'secondary');
+const back = (action = 'trainer', label = 'К списку карт') =>
+  `<button type="button" class="circle back" data-action="${action}" aria-label="${label}"><svg><use href="#arrow" /></svg></button>`;
 let version = 0,
   stream,
   timer,
@@ -126,6 +162,7 @@ function close() {
   version++;
   current = null;
   dialog.close();
+  $('.sheet-head .back')?.remove();
   content.replaceChildren();
 }
 function show(title, html) {
@@ -133,9 +170,15 @@ function show(title, html) {
   stopCamera();
   version++;
   $('.error').textContent = '';
-  content.innerHTML = '<h2 id="modal-title">' + title + '</h2>' + html;
+  heading.textContent = title;
+  $('.sheet-head .back')?.remove();
+  content.innerHTML = html;
+  const previous = content.querySelector('.back');
+  if (previous) heading.before(previous);
   if (!dialog.open) dialog.showModal();
-  dialog.scrollTop = 0;
+  heading.focus({ preventScroll: true });
+  scroller.scrollTop = 0;
+  fitDialog();
   return version;
 }
 $('.close').onclick = close;
@@ -144,18 +187,18 @@ dialog.oncancel = (e) => {
   close();
 };
 dialog.onclick = (e) => {
-  if (e.target === dialog) {
-    const r = dialog.getBoundingClientRect();
-    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close();
-  }
+  if (e.target === dialog) close();
 };
+function showError(message) {
+  $('.error').textContent = message;
+  scroller.scrollTop = scroller.scrollHeight;
+}
 const errors = {
-  INVALID_KEY: 'Неверный ключ тренера.',
+  INVALID_KEY: 'Неверный код тренера.',
   NOT_FOUND: 'Карта не найдена. Для активации введите полный код.',
   BAD_CODE: 'Проверьте код абонемента ВСОЖ.',
   STALE: 'Баланс уже изменился. Обновите карту перед следующей операцией.',
   EMPTY: 'На карте нет визитов.',
-  TOO_SOON: 'Визит уже списан менее минуты назад.',
   BAD_AMOUNT: 'Можно добавить от 1 до 100 визитов.',
   NOT_ACTIVE: 'Сначала активируйте карту.',
 };
@@ -197,10 +240,11 @@ async function run(fn) {
     await fn(v);
   } catch (e) {
     if (v === version)
-      $('.error').textContent =
+      showError(
         e.name === 'Error'
           ? e.message
-          : 'Не удалось получить данные. Проверьте подключение и обновите карту.';
+          : 'Не удалось получить данные. Проверьте подключение и обновите карту.',
+      );
   } finally {
     controls.forEach((b) => (b.disabled = false));
   }
@@ -299,7 +343,6 @@ function ticket(num) {
     <button class="pass-face" aria-label="Увеличить QR-код" aria-expanded="false"></button>
     <div class="card-tools"><button class="zoom-code">Увеличить QR</button>
     <a class="download-card" download="VSOJ-${num}.png" hidden>Скачать карту</a></div>
-    <code>${number(num)}</code>
   </section>`;
 }
 async function draw(code, num) {
@@ -314,7 +357,7 @@ async function draw(code, num) {
   zoom.hidden = true;
   face.disabled = true;
   try {
-    const card = await makeCard(tile, num, Number(code[2]));
+    const card = await makeCard(tile, num);
     if (!box.isConnected) return;
     face.replaceChildren(card);
     face.disabled = false;
@@ -382,12 +425,13 @@ async function readCard(code, trainer = false) {
       'Мой абонемент',
       `
       ${ticket(item.num)}
-      <div class="center"><b>${lessons(item.plan)}</b>
+      <div class="pass-summary"><span><small>Номер карты</small><b>${number(item.num)}</b></span>
       <span class="balance">${item.revision ? plural(item.balance) : 'Ждёт активации'}</span></div>
-      <p>${!item.revision ? 'Покажите код Арсению после оплаты на месте.' : item.balance ? 'Покажите QR-код тренеру перед занятием.' : 'Для пополнения обратитесь к Арсению.'}</p>
+      <p>${!item.revision ? 'Абонемент на ' + lessons(item.plan) + '. Покажите код Арсению после оплаты на месте.' : item.balance ? 'Покажите QR-код тренеру перед занятием.' : 'Для пополнения обратитесь к Арсению.'}</p>
       ${button('retry', 'Обновить баланс', 'lime')}
       ${button('backup', 'Сохранить код', 'secondary')}
-      <p class="muted">Карта хранится в этом браузере. Сохраните код для переноса на другой телефон. Не передавайте код другим людям.</p>
+      <details class="pass-help muted"><summary>Как перенести карту на другой телефон?</summary>
+      <p>Карта хранится в этом браузере. Нажмите «Сохранить код». На другом телефоне откройте «Мой абонемент» и выберите «Ввести сохранённый код». Не передавайте код другим людям.</p></details>
       ${history(item)}${button('list', 'Все абонементы', 'text')}`,
     );
     await draw(code, item.num);
@@ -398,16 +442,36 @@ function backup() {
   show(
     'Код карты',
     `<p>Сохраните этот код. На другом устройстве откройте «Мой абонемент» и выберите «Ввести сохранённый код».</p>
-    <input aria-label="Код карты" readonly value="${current.code}">${button('copy', 'Скопировать код', 'lime')}${button('retry', 'Назад к QR-коду', 'secondary')}`,
+    <input aria-label="Код карты" readonly value="${current.code}">${button('copy', 'Скопировать код', 'lime')}${back('retry', 'Назад к QR-коду')}`,
   );
 }
 function login() {
   if (!secureConnection()) return;
   show(
     'Вход для тренера',
-    `<form id="login"><label>Ключ тренера<input type="password" required autocomplete="current-password" name="key"></label>
-    <button class="btn lime">Войти</button></form>`,
+    `<form id="login">
+      <label for="trainer-key">Код тренера</label>
+      <div class="field-actions">
+        <div class="secret">
+          <input id="trainer-key" type="password" inputmode="numeric" enterkeyhint="go" required
+            autocomplete="current-password" name="key" placeholder="Введите код">
+          <button type="button" class="reveal" aria-label="Показать код" aria-pressed="false">
+            <svg><use href="#eye"/></svg>
+          </button>
+        </div>
+        <button type="submit" class="btn lime">Войти ${arrow}</button>
+      </div>
+    </form>`,
   );
+  const reveal = $('.reveal');
+  const input = $('#trainer-key');
+  reveal.onpointerdown = (e) => e.preventDefault();
+  reveal.onclick = () => {
+    const visible = input.type === 'password';
+    input.type = visible ? 'text' : 'password';
+    reveal.setAttribute('aria-pressed', visible);
+    reveal.setAttribute('aria-label', visible ? 'Скрыть код' : 'Показать код');
+  };
 }
 async function dashboard(key = staff) {
   if (!key) return login();
@@ -419,15 +483,17 @@ async function dashboard(key = staff) {
     staff = key;
     show(
       'Кабинет тренера',
-      button('scan', 'Сканировать QR-код', 'lime') +
-        button('manual', 'Ввести код вручную', 'secondary') +
-        button('printOptions', 'Печать четырёх карт', 'secondary') +
+      button('scan', '<svg><use href="#scan"/></svg>Сканировать QR-код', 'lime scan-start') +
+        '<div class="trainer-tools">' +
+        button('manual', 'Ввести код', 'secondary') +
+        button('printOptions', 'Печать карт', 'secondary') +
+        '</div>' +
         '<h3>Последние карты</h3>' +
         (recent.length
           ? recent
               .map(
                 (c) => `
-      <button class="row" data-num="${c.num}"><span>${number(c.num)}<small>${date(c.updated)} мск · ${c.amount > 0 ? '+' : ''}${c.amount}</small></span><b>${plural(c.balance)}</b></button>`,
+      <button class="row" data-num="${c.num}"><span>${number(c.num)}<small>${date(c.updated)} мск · ${c.amount > 0 ? '+' : ''}${c.amount}</small></span><b class="visits">${plural(c.balance)}</b></button>`,
               )
               .join('')
           : '<p>Здесь появятся активированные карты.</p>') +
@@ -440,7 +506,7 @@ function printOptions() {
     'Печать карт',
     `<p>Четыре новых абонемента на одном листе А4. У каждой карты свой QR-код. Активируйте карту после оплаты.</p>
     <form id="batch"><label>Занятий на каждой карте<select name="pack">${packs.map((n) => `<option value="${n}">${lessons(n)}</option>`).join('')}</select></label>
-    <button class="btn lime">Подготовить лист</button></form>${back()}`,
+    <button type="submit" class="btn lime">Подготовить лист</button></form>${back()}`,
   );
 }
 async function makeBatch(pack) {
@@ -454,7 +520,7 @@ async function makeBatch(pack) {
         const code = create(pack);
         const item = await rpc({ code });
         if (item.revision) throw Error('Не удалось создать новую карту. Повторите попытку.');
-        return { num: item.num, canvas: await makeCard(makeQR(code), item.num, pack) };
+        return { num: item.num, canvas: await makeCard(makeQR(code), item.num) };
       }),
     );
     if (v !== version) return;
@@ -485,18 +551,47 @@ function manage(code, item, notice = '') {
   show(
     'Карта клиента',
     `${notice ? '<p class="notice" role="status">' + notice + '</p>' : ''}
-    <p>${number(item.num)} · ${lessons(item.plan)}</p>
+    <div class="card-summary"><span>${number(item.num)} · ${lessons(item.plan)}</span>
+      <strong class="balance">${item.revision ? plural(item.balance) : 'Ждёт активации'}</strong>
+    </div>
     ${
       item.revision
-        ? `<strong class="balance">${plural(item.balance)}</strong>
-      ${item.balance ? button('debit', 'Списать 1 визит', 'lime') : ''}
-      <form id="credit"><label>Сколько визитов добавить<input name="count" type="number" inputmode="numeric" required min="1" max="100" step="1" value="${item.plan}"></label>
-      <button class="btn dark">Добавить визиты</button></form>`
+        ? `${item.balance ? button('debit', 'Списать 1 визит', 'lime') : ''}
+      <form id="credit">
+        <label for="visit-count">Сколько визитов добавить</label>
+        <div class="field-actions">
+          <div class="stepper">
+            <button type="button" data-step="-1" aria-label="Уменьшить количество">−</button>
+            <input id="visit-count" name="count" type="number" inputmode="numeric" enterkeyhint="done" required min="1" max="100" step="1" value="${item.plan}">
+            <button type="button" data-step="1" aria-label="Увеличить количество">+</button>
+          </div>
+          <button type="submit" class="btn dark">Добавить</button>
+        </div>
+      </form>`
         : '<p>Новая карта. Активируйте её после получения оплаты.</p>' +
           button('activate', 'Активировать · ' + lessons(item.plan), 'lime')
     }
     ${button('scan', 'Сканировать другую карту', 'secondary')}${history(item)}${back()}`,
   );
+  const count = $('#visit-count');
+  if (!count) return;
+  const steps = $$('#credit [data-step]');
+  function updateSteps() {
+    steps[0].disabled = count.valueAsNumber <= 1;
+    steps[1].disabled = count.valueAsNumber >= 100;
+  }
+  for (const step of steps) {
+    step.onclick = () => {
+      count.value = Math.max(
+        1,
+        Math.min(100, Math.trunc(count.valueAsNumber || 0) + Number(step.dataset.step)),
+      );
+      updateSteps();
+    };
+  }
+  count.oninput = updateSteps;
+  count.onfocus = () => count.select();
+  updateSteps();
 }
 function confirmChange(amount) {
   current.amount = amount;
@@ -505,7 +600,7 @@ function confirmChange(amount) {
     'Подтверждение',
     `<p>${number(item.num)}</p>
     <p>${!item.revision ? 'Оплата получена? Активировать карту на ' + lessons(amount) : amount > 0 ? 'Добавить ' + plural(amount) : 'Списать один визит'}?</p>
-    <p>Остаток после операции — <b>${plural(item.balance + amount)}</b>.</p>
+    <div class="change-summary"><span>Остаток</span><strong>${item.balance} <svg><use href="#arrow"/></svg> ${plural(item.balance + amount)}</strong></div>
     ${button('commit', item.revision ? 'Подтвердить' : 'Оплата получена', 'lime')}${button('retryStaff', 'Вернуться к карте', 'secondary')}`,
   );
 }
@@ -525,15 +620,19 @@ function manual(trainer) {
   show(
     trainer ? 'Найти карту' : 'Восстановить карту',
     `<form id="${trainer ? 'lookup' : 'restore'}">
-    <p>${trainer ? 'Введите номер активной карты или полный код из раздела «Сохранить код» на телефоне клиента.' : 'Введите полный код, который сохранили при оформлении.'}</p>
-    <input aria-label="Код абонемента" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="VS4-…">
-    <button class="btn lime">Открыть карту</button></form>${trainer ? back() : button('list', 'Назад', 'secondary')}`,
+    <label for="card-code">${trainer ? 'Номер карты или полный код' : 'Сохранённый код абонемента'}</label>
+    <div class="field-actions">
+      <input id="card-code" enterkeyhint="go" required autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="${trainer ? 'Номер с карты' : 'VS4-…'}">
+      <button type="submit" class="btn lime">Открыть</button>
+    </div>
+    <p class="muted">${trainer ? 'Для активной карты хватит 10 знаков номера. Для новой нужен полный код или QR.' : 'Вставьте полный код из раздела «Сохранить код».'}</p>
+    </form>${trainer ? back() : back('list', 'Мои абонементы')}`,
   );
 }
 async function scan() {
   const v = show(
     'Сканер',
-    `<video playsinline muted></video><p class="muted">Наведите камеру на QR-код клиента. Для списания потребуется подтверждение.</p>
+    `<div class="viewfinder"><video playsinline muted></video></div><p class="muted">Наведите камеру на QR-код клиента. Списание нужно будет подтвердить.</p>
     ${button('manual', 'Ввести код вручную', 'secondary')}${back()}`,
   );
   const video = $('video');
@@ -585,9 +684,8 @@ async function scan() {
   } catch {
     if (v === version) {
       stopCamera();
-      video.hidden = true;
-      $('.error').textContent =
-        'Камера недоступна. Разрешите доступ к камере в браузере или введите код вручную.';
+      video.parentElement.hidden = true;
+      $('.viewfinder + p').textContent = 'Разрешите доступ к камере в браузере или введите код вручную.';
     }
   }
 }
@@ -648,12 +746,14 @@ dialog.addEventListener('submit', (e) => {
   e.preventDefault();
   const form = e.target;
   if (form.id === 'batch') return makeBatch(Number(form.elements.pack.value));
-  const input = form.querySelector('input').value.trim();
+  const field = form.querySelector('input');
+  const input = field.value.trim();
+  field.blur();
   if (form.id === 'login') return dashboard(input);
   if (form.id === 'credit') return confirmChange(+input);
-  const code = readQR(input) || input.replace(/\s/g, '').toUpperCase();
+  const code = readQR(input) || input.replace(/^№\s*/, '').replace(/\s/g, '').toUpperCase();
   if (!valid(code) && !(form.id === 'lookup' && /^[A-F0-9]{10}$/.test(code))) {
-    $('.error').textContent = errors.BAD_CODE;
+    showError(errors.BAD_CODE);
     return;
   }
   readCard(code, form.id === 'lookup');
