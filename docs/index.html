@@ -22,8 +22,8 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="style.css" />
-    <script type="module" src="main.js"></script>
+    <link rel="stylesheet" href="style.css?v=family" />
+    <script type="module" src="main.js?v=family"></script>
   </head>
   <body>
     <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
@@ -41,8 +41,11 @@
     <main>
       <section class="hero" id="home" aria-label="ВСОЖ">
         <div class="backdrop" aria-hidden="true">
-          <img class="active" src="assets/run.webp" fetchpriority="high" alt="" />
-          <img src="assets/exercise.webp" fetchpriority="low" alt="" />
+          <picture>
+            <source media="(max-width: 700px)" srcset="assets/run-mobile.webp" />
+            <img class="active" src="assets/run.webp?v=family" fetchpriority="high" alt="" />
+          </picture>
+          <img src="assets/exercise.webp?v=family" fetchpriority="low" alt="" />
           <img src="assets/sauna.webp" fetchpriority="low" alt="" />
         </div>
         <header class="wrap">
@@ -109,7 +112,7 @@
         </div>
       </section>
       <section class="wrap block about" id="about">
-        <img loading="lazy" src="assets/run.webp" alt="Пробежка по лесной тропе" />
+        <img loading="lazy" src="assets/family.webp" alt="Арсений с мамой и папой на лесной тропе" />
         <div>
           <h2>О клубе</h2>
           <p>
