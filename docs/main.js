@@ -48,11 +48,12 @@ const plural = (n) =>
       : n % 10 >= 2 && n % 10 <= 4
         ? 'визита'
         : 'визитов');
+const activityImage = (src) => `assets/${src}.webp?v=${src === 'exercise' ? 'family4' : 'family3'}`;
 $('#cards').innerHTML = activities
   .map(
     ([src, title], i) => `
   <button class="activity" data-type="${i >= 4 ? 'rest' : 'sport'}" data-detail="${i}">
-    <img src="assets/${src}.webp?v=family3" alt="" loading="lazy">
+    <img src="${activityImage(src)}" alt="" loading="lazy">
     <span class="circle outline">${arrow}</span><strong>${title}</strong>
   </button>`,
   )
@@ -550,7 +551,7 @@ document.addEventListener('click', (e) => {
     const [src, title, desc] = activities[detail];
     show(
       title,
-      `<img alt="" src="assets/${src}.webp?v=family3"><p>${desc}</p>${detail < 3 ? button('plans', 'Выбрать абонемент', 'lime') : ''}${phone}`,
+      `<img alt="" src="${activityImage(src)}"><p>${desc}</p>${detail < 3 ? button('plans', 'Выбрать абонемент', 'lime') : ''}${phone}`,
     );
   }
   if (pack) order(+pack);

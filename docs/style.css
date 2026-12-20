@@ -127,6 +127,11 @@ svg {
   opacity: 0;
   transition: opacity 0.6s;
 }
+@media (min-width: 701px) {
+  .backdrop img[src*="exercise.webp"] {
+    object-position: 43% center;
+  }
+}
 .backdrop .active {
   opacity: 1;
 }
@@ -549,11 +554,14 @@ dialog img {
   object-fit: cover;
   object-position: center 10%;
 }
-:is(.activity, dialog) img[src*="exercise.webp"] {
-  object-position: 83% center;
-}
+.activity img[src*="exercise.webp"],
 :is(.activity, dialog) img[src*="sauna.webp"] {
   object-position: 72% center;
+}
+dialog img[src*="exercise.webp"] {
+  height: auto;
+  aspect-ratio: 1.5;
+  object-position: 80% center;
 }
 :is(.activity, dialog) img[src*="massage.webp"] {
   object-position: 50% top;
