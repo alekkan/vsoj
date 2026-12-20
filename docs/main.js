@@ -52,7 +52,7 @@ $('#cards').innerHTML = activities
   .map(
     ([src, title], i) => `
   <button class="activity" data-type="${i >= 4 ? 'rest' : 'sport'}" data-detail="${i}">
-    <img src="assets/${src}.webp?v=family" alt="" loading="lazy">
+    <img src="assets/${src}.webp?v=family2" alt="" loading="lazy">
     <span class="circle outline">${arrow}</span><strong>${title}</strong>
   </button>`,
   )
@@ -550,7 +550,7 @@ document.addEventListener('click', (e) => {
     const [src, title, desc] = activities[detail];
     show(
       title,
-      `<img alt="" src="assets/${src}.webp?v=family"><p>${desc}</p>${detail < 3 ? button('plans', 'Выбрать абонемент', 'lime') : ''}${phone}`,
+      `<img alt="" src="assets/${src}.webp?v=family2"><p>${desc}</p>${detail < 3 ? button('plans', 'Выбрать абонемент', 'lime') : ''}${phone}`,
     );
   }
   if (pack) order(+pack);
