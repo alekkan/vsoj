@@ -48,7 +48,7 @@ const plural = (n) =>
       : n % 10 >= 2 && n % 10 <= 4
         ? 'визита'
         : 'визитов');
-const photoVersions = { strength: 5, massage: 5, exercise: 4 };
+const photoVersions = { strength: 8, massage: 8, exercise: 4, trail: 8, race: 8 };
 const activityImage = (src) => `assets/${src}.webp?v=family${photoVersions[src] ?? 3}`;
 $('#cards').innerHTML = activities
   .map(
