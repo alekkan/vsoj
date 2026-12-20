@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#141e16">
+  <meta name="description" content="ВСОЖ в Василёво, Московская область. Тренировки на свежем воздухе, лесные пробежки, растяжка, массаж и баня. Абонементы с QR-кодом.">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://ohfsfgwoxkysdfwxppfa.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>ВСОЖ — Взрослый Спортивный Образ Жизни в Василёво</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="preload" href="assets/oswald-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+  <symbol id="qr" viewBox="0 0 24 24"><path d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM15 15h2v2h-2zM21 15v2m-6 4h2m4 0h.1"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path d="M2 7h20M2 17h20"/></symbol>
+</svg>
+<main>
+<section class="hero" id="home" aria-label="ВСОЖ">
+  <div class="backdrop" aria-hidden="true">
+    <img class="active" src="assets/run.webp" fetchpriority="high" alt="">
+    <img src="assets/exercise.webp" fetchpriority="low" alt="">
+    <img src="assets/sauna.webp" fetchpriority="low" alt="">
+  </div>
+  <header class="wrap">
+    <a class="brand" href="#home"><img src="mark.svg" alt="">ВСОЖ</a>
+    <nav id="links"><a href="#activities">Направления</a><a href="#passes">Абонементы</a><a href="#about">О клубе</a><a href="#contacts">Контакты</a></nav>
+    <button class="wallet outline" data-action="wallet"><svg><use href="#qr"/></svg>Мой абонемент</button>
+    <button id="burger" aria-controls="links" aria-expanded="false" aria-label="Меню"><svg><use href="#menu"/></svg></button>
+  </header>
+  <div class="wrap intro">
+    <a class="location" href="#contacts"><svg><use href="#pin"/></svg>Василёво, Московская область</a>
+    <h1>Взрослый<br>Спортивный<br><em>Образ Жизни</em></h1>
+    <a class="btn lime" href="#passes">Выбрать абонемент <svg class="diagonal"><use href="#arrow"/></svg></a>
+  </div>
+  <div class="wrap controls">
+    <div class="counter"><span>01</span><i></i>03</div>
+    <button class="circle outline prev" aria-label="Предыдущее фото"><svg><use href="#arrow"/></svg></button>
+    <button class="circle outline next" aria-label="Следующее фото"><svg><use href="#arrow"/></svg></button>
+  </div>
+</section>
+<section class="wrap block" id="activities">
+  <div class="section-top">
+    <h2>Направления</h2>
+    <div class="filters" role="group" aria-label="Направления">
+      <button aria-pressed="true" data-filter="all">Все</button>
+      <button aria-pressed="false" data-filter="sport">Тренировки</button>
+      <button aria-pressed="false" data-filter="rest">Восстановление</button>
+    </div>
+  </div>
+  <div class="grid" id="cards"></div>
+</section>
+<section id="passes">
+  <div class="wrap block">
+    <div class="section-top"><h2>Абонементы</h2><button class="wallet outline" data-action="wallet"><svg><use href="#qr"/></svg>Мой абонемент</button></div>
+    <p>Выберите количество занятий и получите QR-код. После оплаты на месте Арсений активирует абонемент.</p>
+    <div class="grid" id="plans"></div>
+    <p class="terms">Массаж и баня оплачиваются отдельно. <a href="tel:+79151962676">Узнать стоимость у Арсения <svg class="diagonal"><use href="#arrow"/></svg></a></p>
+  </div>
+</section>
+<section class="wrap block about" id="about">
+  <img loading="lazy" src="assets/run.webp" alt="Пробежка по лесной тропе">
+  <div><h2>О клубе</h2><p>ВСОЖ — семейный фитнес-клуб в Василёво. Здесь мы тренируемся на свежем воздухе, бегаем по лесу и устраиваем соревнования.</p>
+  <p>Арсений ведёт занятия и поможет подобрать нагрузку. После тренировки можно записаться на массаж или договориться с папой Арсения о бане.</p>
+  <a class="btn dark" href="tel:+79151962676">Связаться с Арсением <svg class="diagonal"><use href="#arrow"/></svg></a></div>
+</section>
+<section id="contacts">
+  <div class="wrap block">
+    <h2>Контакты</h2>
+    <div class="contact-grid">
+      <div><small>Адрес клуба</small><h3>Василёво, 98А</h3>Московская область</div>
+      <div><small>Запись и стоимость</small><h3><a href="tel:+79151962676">+7 915 196-26-76</a></h3>Арсений</div>
+      <a class="btn lime" target="_blank" rel="noopener" href="https://yandex.ru/maps/?text=Московская%20область%2C%20Василёво%2C%2098А">Открыть на карте <svg class="diagonal"><use href="#arrow"/></svg></a>
+    </div>
+  </div>
+</section>
+</main>
+<footer><div class="wrap"><a class="brand" href="#home"><img src="mark.svg" alt="">ВСОЖ</a>
+<button data-action="trainer">Вход для тренера</button></div></footer>
+<dialog id="modal" aria-labelledby="modal-title">
+  <button class="circle close" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
+  <div id="content"></div>
+  <div class="error" role="alert"></div>
+</dialog>
+</body></html>
